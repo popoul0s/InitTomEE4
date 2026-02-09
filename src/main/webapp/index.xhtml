@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+<h:head>
+    <title>BMW Catalog</title>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+<h:body>
+    <div class="page">
+        <header class="hero">
+            <h1>Catalogue BMW</h1>
+            <p>Une interface simple et elegante pour gerer vos voitures.</p>
+        </header>
+
+        <div class="layout">
+            <section class="panel editor">
+                <div class="panel-head">
+                    <div>
+                        <h2>Ajouter / Modifier</h2>
+                        <p class="subtle">Les champs sont obligatoires.</p>
+                        <h:panelGroup rendered="#{carBean.current.id != null}" styleClass="badge">
+                            Edition en cours : ID #{carBean.current.id}
+                        </h:panelGroup>
+                    </div>
+                    <h:form>
+                        <h:commandButton value="Nouvelle voiture" action="#{carBean.prepareNew}" immediate="true"
+                                         styleClass="btn ghost"/>
+                    </h:form>
+                </div>
+                <h:form>
+                    <div class="grid">
+                        <label>Marque</label>
+                        <div class="fixed-value">BMW</div>
+
+                        <label for="model">Modele</label>
+                        <h:inputText id="model" value="#{carBean.current.model}" required="true"/>
+
+                        <label for="year">Annee</label>
+                        <h:inputText id="year" value="#{carBean.current.year}" required="true">
+                            <f:convertNumber integerOnly="true"/>
+                        </h:inputText>
+
+                        <label for="price">Prix</label>
+                        <h:inputText id="price" value="#{carBean.current.price}" required="true">
+                            <f:convertNumber type="number" maxFractionDigits="2" minFractionDigits="2"/>
+                        </h:inputText>
+                    </div>
+
+                    <div class="actions">
+                        <h:commandButton value="#{carBean.current.id == null ? 'Ajouter' : 'Mettre a jour'}"
+                                         action="#{carBean.save}" styleClass="btn primary"/>
+                        <h:commandButton value="Annuler" action="#{carBean.prepareNew}" immediate="true"
+                                         styleClass="btn ghost"/>
+                    </div>
+                    <h:messages styleClass="messages"/>
+                </h:form>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Catalogue</h2>
+                        <p class="subtle">Clique sur Modifier pour charger la voiture dans le formulaire.</p>
+                    </div>
+                </div>
+                <h:form>
+                    <h:dataTable value="#{carBean.cars}" var="car" styleClass="table">
+                        <h:column>
+                            <f:facet name="header">ID</f:facet>
+                            #{car.id}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Modele</f:facet>
+                            #{car.model}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Annee</f:facet>
+                            #{car.year}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Prix</f:facet>
+                            <h:outputText value="#{car.price}">
+                                <f:convertNumber type="currency" currencySymbol="EUR "/>
+                            </h:outputText>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Actions</f:facet>
+                            <div class="table-actions">
+                                <h:commandButton value="Modifier" action="#{carBean.edit(car)}" styleClass="btn pill"/>
+                                <h:commandButton value="Supprimer" action="#{carBean.delete(car)}"
+                                                 styleClass="btn danger"
+                                                 onclick="return confirm('Supprimer cette voiture ?');"/>
+                            </div>
+                        </h:column>
+                    </h:dataTable>
+                </h:form>
+            </section>
+        </div>
+    </div>
+</h:body>
+</html>
